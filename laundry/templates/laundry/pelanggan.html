@@ -1,0 +1,1002 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pelanggan - Bali Raya Laundry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F4FAFA;
+            display: flex;
+            color: #263445;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #167F83;
+            color: white;
+            padding: 25px 18px;
+            position: fixed;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            margin-bottom: 35px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar h2 i {
+            font-size: 22px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #11696D;
+        }
+
+        /* CONTENT */
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: calc(100% - 240px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            color: #263445;
+        }
+
+        .header h1 i {
+            color: #167F83;
+            margin-right: 8px;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        .admin {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .admin i {
+            color: #167F83;
+        }
+
+        /* SUMMARY */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #DDF3F1;
+            color: #167F83;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 19px;
+        }
+
+        .card h2 {
+            color: #167F83;
+            font-size: 26px;
+        }
+
+        /* TABLE */
+        .content-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .content-box h3 {
+            margin-bottom: 8px;
+            color: #263445;
+        }
+
+        .content-box h3 i {
+            color: #167F83;
+            margin-right: 8px;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #718096;
+        }
+
+        .search {
+            width: 100%;
+            padding: 11px 13px 11px 38px;
+            border: 1px solid #D5E6E4;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+        }
+
+        .search:focus,
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #269B9B;
+            box-shadow: 0 0 0 2px rgba(38, 155, 155, 0.10);
+        }
+
+        .add-button {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .add-button:hover {
+            background: #11696D;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #E8F0EF;
+            font-size: 13px;
+        }
+
+        th {
+            background: #EAF6F5;
+            color: #55716F;
+            white-space: nowrap;
+        }
+
+        th i {
+            margin-right: 6px;
+            color: #167F83;
+        }
+
+        td {
+            color: #37474F;
+        }
+
+        .customer-id {
+            color: #167F83;
+            font-weight: bold;
+        }
+
+        .type {
+            background: #DDF3F1;
+            color: #11696D;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        /* FORM */
+        .form-box {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .form-box h3 {
+            margin-bottom: 20px;
+            color: #263445;
+        }
+
+        .form-box h3 i {
+            color: #167F83;
+            margin-right: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #37474F;
+        }
+
+        .form-group label i {
+            color: #167F83;
+            margin-right: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #D5E6E4;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: #263445;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .cancel-button {
+            background: #E8F0EF;
+            color: #37474F;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cancel-button:hover {
+            background: #D5E6E4;
+        }
+
+        /* TOMBOL AKSI */
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .edit-button,
+        .delete-button {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+        }
+
+        .edit-button {
+            background: #E6A23C;
+        }
+
+        .edit-button:hover {
+            background: #CC8B2F;
+        }
+
+        .delete-button {
+            background: #DC5555;
+        }
+
+        .delete-button:hover {
+            background: #BE3838;
+        }
+
+        .delete-form {
+            display: inline;
+        }
+
+        /* PESAN DJANGO */
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            background: #DDF3F1;
+            color: #11696D;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 170px;
+                padding: 20px 10px;
+            }
+
+            .sidebar h2 {
+                font-size: 15px;
+            }
+
+            .sidebar a {
+                font-size: 12px;
+                gap: 8px;
+            }
+
+            .main-content {
+                margin-left: 170px;
+                width: calc(100% - 170px);
+                padding: 15px;
+            }
+
+            .cards,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .header {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>
+            <i class="fa-solid fa-basket-shopping"></i>
+            Bali Raya Laundry
+        </h2>
+
+        <a href="{% url 'dashboard' %}">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+
+        <a href="{% url 'pelanggan' %}" class="active">
+            <i class="fa-solid fa-users"></i> Data Pelanggan
+        </a>
+
+        <a href="{% url 'transaksi' %}">
+            <i class="fa-solid fa-receipt"></i> Transaksi Laundry
+        </a>
+
+        <a href="{% url 'pembayaran' %}">
+            <i class="fa-solid fa-wallet"></i> Pembayaran
+        </a>
+        <a href="{% url 'pengeluaran' %}">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Pengeluaran Operasional
+        </a>
+        
+        <a href="{% url 'status_cucian' %}">
+            <i class="fa-solid fa-shirt"></i> Status Cucian
+        </a>
+
+        <a href="{% url 'laporan' %}">
+            <i class="fa-solid fa-chart-column"></i> Laporan
+        </a>
+
+        <a href="{% url 'notifikasi' %}">
+            <i class="fa-solid fa-bell"></i> Notifikasi
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="header">
+            <div>
+                <h1>
+                    <i class="fa-solid fa-users"></i>
+                    Data Pelanggan
+                </h1>
+                <p>Kelola informasi pelanggan Bali Raya Laundry</p>
+            </div>
+
+            <div class="admin">
+                <i class="fa-solid fa-circle-user"></i> Admin
+            </div>
+        </div>
+
+        <!-- PESAN DJANGO -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    <i class="fa-solid fa-circle-check"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- SUMMARY CARDS -->
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-top">
+                    <p>Total Pelanggan</p>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <h2>{{ total_pelanggan }}</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p>Pelanggan Antar-Jemput</p>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                </div>
+                <h2>{{ total_jemput }}</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <p>Pelanggan Datang Langsung</p>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                </div>
+                <h2>{{ total_langsung }}</h2>
+            </div>
+
+        </section>
+
+        <!-- FORM TAMBAH DAN EDIT -->
+        <section class="form-box" id="formPelanggan">
+
+            <h3 id="judulForm">
+                <i class="fa-solid fa-user-plus"></i>
+                Tambah Pelanggan Baru
+            </h3>
+
+            <form method="POST" action="{% url 'pelanggan' %}" id="customerForm">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="aksi" id="aksi" value="tambah">
+
+                <input type="hidden" name="id_pelanggan" id="idPelanggan">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-id-card"></i>
+                            ID Pelanggan
+                        </label>
+
+                        <input
+                            type="text"
+                            id="tampilanID"
+                            placeholder="ID dibuat otomatis oleh sistem"
+                            disabled
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-user"></i>
+                            Nama Pelanggan
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nama_pelanggan"
+                            id="namaPelanggan"
+                            placeholder="Masukkan nama pelanggan"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-phone"></i>
+                            Nomor HP
+                        </label>
+
+                        <input
+                            type="tel"
+                            name="no_telepon"
+                            id="noTelepon"
+                            placeholder="Contoh: 08123456789"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar"></i>
+                            Tanggal Terdaftar
+                        </label>
+
+                        <input
+                            type="date"
+                            name="tanggal_terdaftar"
+                            id="tanggalTerdaftar"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-location-dot"></i>
+                            Alamat
+                        </label>
+
+                        <textarea
+                            name="alamat"
+                            id="alamat"
+                            rows="3"
+                            placeholder="Masukkan alamat pelanggan"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-users"></i>
+                            Jenis Pelanggan
+                        </label>
+
+                        <select
+                            name="jenis_pelanggan"
+                            id="jenisPelanggan"
+                            required
+                        >
+                            <option value="">-- Pilih Jenis Pelanggan --</option>
+                            <option value="Datang Langsung">Datang Langsung</option>
+                            <option value="Antar-Jemput">Antar-Jemput</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="add-button" id="tombolSimpan">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Simpan Pelanggan
+                    </button>
+
+                    <button
+                        type="button"
+                        class="cancel-button"
+                        onclick="tutupForm()"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                        Batal
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- TABLE DATA PELANGGAN -->
+        <section class="content-box">
+
+            <h3>
+                <i class="fa-solid fa-address-book"></i>
+                Daftar Pelanggan
+            </h3>
+
+            <p class="description">
+                Informasi pelanggan yang terdaftar pada Bali Raya Laundry
+            </p>
+
+            <div class="toolbar">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        class="search"
+                        id="searchInput"
+                        placeholder="Cari nama atau nomor HP..."
+                        onkeyup="cariPelanggan()"
+                    >
+                </div>
+
+                <button
+                    type="button"
+                    class="add-button"
+                    onclick="bukaForm()"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Tambah Pelanggan
+                </button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table id="customerTable">
+
+                    <thead>
+                        <tr>
+                            <th><i class="fa-solid fa-id-card"></i> ID Pelanggan</th>
+                            <th><i class="fa-solid fa-user"></i> Nama Pelanggan</th>
+                            <th><i class="fa-solid fa-location-dot"></i> Alamat</th>
+                            <th><i class="fa-solid fa-phone"></i> Nomor HP</th>
+                            <th><i class="fa-solid fa-truck"></i> Jenis Pelanggan</th>
+                            <th><i class="fa-solid fa-calendar"></i> Tanggal Terdaftar</th>
+                            <th><i class="fa-solid fa-gear"></i> Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for p in daftar_pelanggan %}
+
+                        <tr>
+                            <td class="customer-id">
+                                {{ p.id_pelanggan }}
+                            </td>
+
+                            <td class="nama-data">
+                                {{ p.nama_pelanggan }}
+                            </td>
+
+                            <td>
+                                {{ p.alamat }}
+                            </td>
+
+                            <td class="telepon-data">
+                                {{ p.no_telepon }}
+                            </td>
+
+                            <td>
+                                <span class="type">
+                                    {{ p.jenis_pelanggan }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ p.tanggal_terdaftar|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+
+                                    <!-- TOMBOL EDIT -->
+                                    <button
+                                        type="button"
+                                        class="edit-button"
+                                        title="Edit pelanggan"
+
+                                        data-id="{{ p.id_pelanggan }}"
+                                        data-nama="{{ p.nama_pelanggan }}"
+                                        data-telepon="{{ p.no_telepon }}"
+                                        data-alamat="{{ p.alamat }}"
+                                        data-jenis="{{ p.jenis_pelanggan }}"
+                                        data-tanggal="{{ p.tanggal_terdaftar|date:'Y-m-d' }}"
+
+                                        onclick="editPelanggan(this)"
+                                    >
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Edit
+                                    </button>
+
+                                    <!-- FORM HAPUS -->
+                                    <form
+                                        method="POST"
+                                        action="{% url 'pelanggan' %}"
+                                        class="delete-form"
+                                        onsubmit="return konfirmasiHapus('{{ p.id_pelanggan }}')"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="aksi" value="hapus">
+
+                                        <input
+                                            type="hidden"
+                                            name="id_pelanggan"
+                                            value="{{ p.id_pelanggan }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="delete-button"
+                                            title="Hapus pelanggan"
+                                        >
+                                            <i class="fa-solid fa-trash"></i>
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="empty-message">
+                                <i class="fa-solid fa-users"></i>
+                                Belum ada data pelanggan.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // MEMBUKA FORM TAMBAH
+        function bukaForm() {
+
+            const form = document.getElementById("formPelanggan");
+            const customerForm = document.getElementById("customerForm");
+
+            customerForm.reset();
+
+            document.getElementById("aksi").value = "tambah";
+            document.getElementById("idPelanggan").value = "";
+            document.getElementById("tampilanID").value = "";
+
+            document.getElementById("judulForm").innerHTML =
+                '<i class="fa-solid fa-user-plus"></i> Tambah Pelanggan Baru';
+
+            document.getElementById("tombolSimpan").innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Simpan Pelanggan';
+
+            form.style.display = "block";
+
+            form.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+
+        // MEMBUKA FORM EDIT DAN MENGISI DATA LAMA
+        function editPelanggan(tombol) {
+
+            const form = document.getElementById("formPelanggan");
+
+            document.getElementById("aksi").value = "edit";
+
+            document.getElementById("idPelanggan").value =
+                tombol.dataset.id;
+
+            document.getElementById("tampilanID").value =
+                tombol.dataset.id;
+
+            document.getElementById("namaPelanggan").value =
+                tombol.dataset.nama;
+
+            document.getElementById("noTelepon").value =
+                tombol.dataset.telepon;
+
+            document.getElementById("alamat").value =
+                tombol.dataset.alamat;
+
+            document.getElementById("jenisPelanggan").value =
+                tombol.dataset.jenis;
+
+            document.getElementById("tanggalTerdaftar").value =
+                tombol.dataset.tanggal;
+
+            document.getElementById("judulForm").innerHTML =
+                '<i class="fa-solid fa-pen-to-square"></i> Edit Data Pelanggan';
+
+            document.getElementById("tombolSimpan").innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+
+            form.style.display = "block";
+
+            form.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+
+        // MENUTUP FORM
+        function tutupForm() {
+
+            document.getElementById("formPelanggan").style.display = "none";
+
+            document.getElementById("customerForm").reset();
+
+            document.getElementById("aksi").value = "tambah";
+
+            document.getElementById("idPelanggan").value = "";
+
+        }
+
+
+        // KONFIRMASI HAPUS
+        function konfirmasiHapus(id) {
+
+            return confirm(
+                "Apakah kamu yakin ingin menghapus pelanggan dengan ID " +
+                id + "?"
+            );
+
+        }
+
+
+        // PENCARIAN NAMA DAN NOMOR HP
+        function cariPelanggan() {
+
+            let input = document.getElementById("searchInput")
+                .value.toLowerCase().trim();
+
+            let rows = document.querySelectorAll(
+                "#customerTable tbody tr"
+            );
+
+            rows.forEach(function(row) {
+
+                if (row.cells.length < 7) {
+                    return;
+                }
+
+                let nama = row.cells[1].textContent.toLowerCase();
+
+                let telepon = row.cells[3].textContent.toLowerCase();
+
+                row.style.display =
+                    nama.includes(input) || telepon.includes(input)
+                    ? ""
+                    : "none";
+
+            });
+
+        }
+
+    </script>
+    </script>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

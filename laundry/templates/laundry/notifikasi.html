@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifikasi - Bali Raya Laundry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F4FAFA;
+            color: #263247;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #167F83;
+            color: white;
+            padding: 25px 16px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 5px 12px 30px;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            margin-top: 7px;
+            color: #D5EEEE;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #C5E2E1;
+            margin: 18px 12px 10px;
+            text-transform: uppercase;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #E5F3F2;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #11696D;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            color: #167F83;
+        }
+
+        .topbar h1 i {
+            margin-right: 8px;
+        }
+
+        .topbar p {
+            color: #7a8798;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .user {
+            background: white;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(22, 127, 131, 0.08);
+        }
+
+        .user i {
+            color: #167F83;
+            margin-right: 7px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+        }
+
+        .summary-card p {
+            color: #7a8798;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card p i {
+            color: #167F83;
+            margin-right: 7px;
+        }
+
+        .summary-card h2 {
+            color: #167F83;
+            font-size: 27px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 23px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+            color: #167F83;
+        }
+
+        .panel-header h2 i {
+            margin-right: 8px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 11px 13px;
+            border: 1px solid #C9DDDC;
+            border-radius: 7px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        select {
+            min-width: 160px;
+        }
+
+        input:focus, select:focus {
+            border-color: #269B9B;
+        }
+
+        .btn-filter {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-filter:hover {
+            background: #11696D;
+        }
+
+        .btn-reset {
+            background: #EAF6F5;
+            color: #167F83;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #EAF6F5;
+            color: #167F83;
+            font-size: 12px;
+            text-align: left;
+            padding: 14px 12px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status {
+            background: #DDF3F1;
+            color: #167F83;
+        }
+
+        .payment {
+            background: #FFF1D8;
+            color: #A66B09;
+        }
+
+        .reminder {
+            background: #E8E6FF;
+            color: #6554A4;
+        }
+
+        .deadline {
+            background: #FFE4E4;
+            color: #B83232;
+        }
+
+        .transaction {
+            background: #E1EDFF;
+            color: #2862A5;
+        }
+
+        .sent {
+            background: #E0F5E9;
+            color: #21834B;
+        }
+
+        .pending {
+            background: #FFF1D8;
+            color: #A66B09;
+        }
+
+        .button {
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .btn-wa {
+            background: #E1F5E9;
+            color: #168348;
+        }
+
+        .btn-wa:hover {
+            background: #C8EED8;
+        }
+
+        .btn-wa i {
+            margin-right: 5px;
+        }
+
+        .internal {
+            color: #7a8798;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8793a3;
+            padding: 30px;
+        }
+
+        .note {
+            margin-top: 18px;
+            color: #8793a3;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .note i {
+            color: #167F83;
+            margin-right: 5px;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #E0F5E9;
+            color: #21834B;
+        }
+
+        .message.error {
+            background: #FFE4E4;
+            color: #B83232;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .menu a {
+                font-size: 12px;
+                gap: 7px;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            🧺 LAUNDRY BALI RAYA
+            <span>Sistem Informasi Laundry</span>
+        </div>
+
+        <div class="menu-title">Menu Utama</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'dashboard' %}">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="{% url 'pelanggan' %}">
+                <i class="fa-solid fa-users"></i>
+                Data Pelanggan
+            </a>
+
+            <a href="{% url 'transaksi' %}">
+                <i class="fa-solid fa-receipt"></i>
+                Transaksi Laundry
+            </a>
+
+            <a href="{% url 'pembayaran' %}">
+                <i class="fa-solid fa-wallet"></i>
+                Pembayaran
+            </a>
+
+            <a href="{% url 'status_cucian' %}">
+                <i class="fa-solid fa-shirt"></i>
+                Status Cucian
+            </a>
+
+            <a href="{% url 'notifikasi' %}" class="active">
+                <i class="fa-solid fa-bell"></i>
+                Notifikasi
+            </a>
+
+            <a href="{% url 'laporan' %}">
+                <i class="fa-solid fa-chart-column"></i>
+                Laporan
+            </a>
+
+            <a href="{% url 'pengaturan' %}">
+                <i class="fa-solid fa-gear"></i>
+                Pengaturan
+            </a>
+
+        </nav>
+
+        <div class="menu-title">Akun</div>
+
+        <nav class="menu">
+            <a href="{% url 'logout' %}">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Keluar
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1><i class="fa-solid fa-bell"></i> Notifikasi</h1>
+                <p>Informasi status cucian, pembayaran, dan pengingat pelanggan.</p>
+            </div>
+
+            <div class="user">
+                <i class="fa-solid fa-circle-user"></i>
+                Admin Bali Raya Laundry
+            </div>
+
+        </div>
+
+        <!-- PESAN DJANGO -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- SUMMARY -->
+        <section class="summary">
+
+            <div class="summary-card">
+                <p><i class="fa-solid fa-bell"></i> Total Notifikasi</p>
+                <h2>{{ total_notifikasi|default:0 }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p><i class="fa-solid fa-shirt"></i> Notifikasi Status Cucian</p>
+                <h2>{{ total_status|default:0 }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p><i class="fa-solid fa-wallet"></i> Notifikasi Pembayaran</p>
+                <h2>{{ total_pembayaran|default:0 }}</h2>
+            </div>
+
+        </section>
+
+        <!-- TABLE -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2><i class="fa-solid fa-list"></i> Daftar Notifikasi</h2>
+            </div>
+
+            <!-- FILTER DATABASE DJANGO -->
+            <form method="GET" action="{% url 'notifikasi' %}" class="filters">
+
+                <input
+                    type="text"
+                    name="cari"
+                    value="{{ cari }}"
+                    placeholder="Cari ID transaksi atau nama pelanggan..."
+                >
+
+                <select name="jenis">
+                    <option value="">Semua Jenis</option>
+
+                    {% for kode, label in pilihan_jenis %}
+                    <option value="{{ kode }}"
+                        {% if filter_jenis == kode %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+                <select name="pengiriman">
+                    <option value="">Semua Pengiriman</option>
+
+                    {% for kode, label in pilihan_pengiriman %}
+                    <option value="{{ kode }}"
+                        {% if filter_pengiriman == kode %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="btn-filter">
+                    <i class="fa-solid fa-filter"></i>
+                    Filter
+                </button>
+
+                <a href="{% url 'notifikasi' %}" class="btn-reset">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </a>
+
+            </form>
+
+            <!-- TABEL NOTIFIKASI -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>ID Transaksi</th>
+                            <th>Nama Pelanggan</th>
+                            <th>No. WhatsApp</th>
+                            <th>Jenis Notifikasi</th>
+                            <th>Informasi</th>
+                            <th>Tanggal</th>
+                            <th>Pengiriman</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in daftar_notifikasi %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ item.transaksi_id|default:"-" }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ item.nama_pelanggan|default:"Admin" }}
+                            </td>
+
+                            <td>
+                                {{ item.nomor_telepon|default:"-" }}
+                            </td>
+
+                            <td>
+
+                                {% if item.jenis == "Status Cucian" %}
+                                    <span class="badge status">
+                                        {{ item.get_jenis_display }}
+                                    </span>
+
+                                {% elif item.jenis == "Pembayaran" %}
+                                    <span class="badge payment">
+                                        {{ item.get_jenis_display }}
+                                    </span>
+
+                                {% elif item.jenis == "Pengingat Pengambilan" %}
+                                    <span class="badge reminder">
+                                        {{ item.get_jenis_display }}
+                                    </span>
+
+                                {% elif item.jenis == "Jatuh Tempo Estimasi" %}
+                                    <span class="badge deadline">
+                                        {{ item.get_jenis_display }}
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge transaction">
+                                        {{ item.get_jenis_display }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ item.informasi }}</td>
+
+                            <td>
+                                {{ item.tanggal_dibuat|date:"d-m-Y H:i" }}
+                            </td>
+
+                            <td>
+
+                                {% if item.status_pengiriman == "Terkirim" %}
+
+                                    <span class="badge sent">
+                                        Terkirim
+                                    </span>
+
+                                {% elif item.status_pengiriman == "Internal" %}
+
+                                    <span class="badge transaction">
+                                        Internal Admin
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge pending">
+                                        Belum Dikirim
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if item.status_pengiriman == "Internal" %}
+
+                                    <span class="internal">
+                                        <i class="fa-solid fa-user-shield"></i>
+                                        Admin
+                                    </span>
+
+                                {% elif item.nomor_telepon %}
+
+                                    <button
+                                        type="button"
+                                        class="button btn-wa"
+                                        onclick="kirimWhatsApp(
+                                            '{{ item.nomor_telepon|escapejs }}',
+                                            '{{ item.transaksi_id|escapejs }}',
+                                            '{{ item.nama_pelanggan|escapejs }}',
+                                            '{{ item.informasi|escapejs }}'
+                                        )">
+
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                        WhatsApp
+
+                                    </button>
+
+                                {% else %}
+
+                                    <span class="internal">
+                                        Nomor tidak tersedia
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="empty">
+                                <i class="fa-regular fa-bell-slash"></i>
+                                <br><br>
+                                Belum ada data notifikasi.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="note">
+                <i class="fa-solid fa-circle-info"></i>
+                Data notifikasi ditampilkan berdasarkan catatan database
+                Bali Raya Laundry. Informasi internal hanya ditujukan kepada
+                admin. Tombol WhatsApp membuka pesan yang dapat diperiksa
+                dan dikirim secara manual oleh admin.
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+    function kirimWhatsApp(telepon, idTransaksi, nama, informasi) {
+
+        let nomor = telepon.replace(/\D/g, "");
+
+        if (nomor.startsWith("0")) {
+            nomor = "62" + nomor.substring(1);
+        }
+
+        if (!nomor) {
+            alert("Nomor WhatsApp pelanggan belum tersedia.");
+            return;
+        }
+
+        const pesan =
+            `Halo ${nama}, kami dari Bali Raya Laundry.\n\n` +
+            `ID Transaksi: ${idTransaksi}\n` +
+            `${informasi}\n\n` +
+            `Terima kasih telah menggunakan layanan kami.`;
+
+        const url =
+            "https://wa.me/" + nomor +
+            "?text=" + encodeURIComponent(pesan);
+
+        window.open(url, "_blank");
+
+    }
+
+</script>
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

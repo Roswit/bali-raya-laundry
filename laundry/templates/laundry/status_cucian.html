@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Cucian - Bali Raya Laundry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: #F4FAFA;
+            color: #333;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #167F83;
+            padding: 25px 15px;
+            color: white;
+            position: fixed;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #11696D;
+        }
+
+        /* KONTEN */
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: calc(100% - 240px);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #167F83;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(22, 127, 131, 0.08);
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: #167F83;
+        }
+
+        /* PESAN */
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #D8F5E2;
+            color: #16743B;
+        }
+
+        .message.error {
+            background: #FCE4E4;
+            color: #A12626;
+        }
+
+        .message.warning {
+            background: #FFF0CC;
+            color: #936500;
+        }
+
+        /* PENCARIAN */
+        .search-box {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #C9DDDC;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: #269B9B;
+        }
+
+        .btn {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #11696D;
+        }
+
+        .btn-reset {
+            background: #777;
+        }
+
+        .btn-reset:hover {
+            background: #555;
+        }
+
+        /* INFORMASI TRANSAKSI */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .info-item {
+            padding: 12px;
+            background: #EDF7F6;
+            border-radius: 7px;
+        }
+
+        .info-item label {
+            display: block;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: #333;
+            font-size: 15px;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #C9DDDC;
+            border-radius: 6px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group select:focus {
+            border-color: #269B9B;
+        }
+
+        /* PROGRESS */
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 30px 0;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            background: transparent;
+            border-radius: 0;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #ddd;
+            color: #666;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: auto auto 10px;
+            font-weight: bold;
+        }
+
+        .step.completed .circle {
+            background: #167F83;
+            color: white;
+        }
+
+        .step.active .circle {
+            background: #F2A93B;
+            color: white;
+        }
+
+        .step p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .step.completed p,
+        .step.active p {
+            color: #167F83;
+            font-weight: bold;
+        }
+
+        /* TABEL */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            background: #EAF6F5;
+            color: #167F83;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #FFF0CC;
+            color: #936500;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .badge.selesai,
+        .badge.sudah-diambil {
+            background: #D8F5E2;
+            color: #16743B;
+        }
+
+        .badge.diproses {
+            background: #DDF3F1;
+            color: #167F83;
+        }
+
+        .btn-detail {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-detail:hover {
+            background: #11696D;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #888;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 800px) {
+            .progress {
+                min-width: 450px;
+            }
+
+            .progress-container {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 170px;
+            }
+
+            .sidebar a {
+                gap: 8px;
+                padding: 11px 8px;
+                font-size: 13px;
+            }
+
+            .main-content {
+                margin-left: 170px;
+                width: calc(100% - 170px);
+                padding: 15px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>🧺 Bali Raya Laundry</h2>
+
+        <a href="{% url 'dashboard' %}">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+        </a>
+
+        <a href="{% url 'pelanggan' %}">
+            <i class="fa-solid fa-users"></i>
+            Data Pelanggan
+        </a>
+
+        <a href="{% url 'transaksi' %}">
+            <i class="fa-solid fa-receipt"></i>
+            Transaksi Laundry
+        </a>
+
+        <a href="{% url 'pembayaran' %}">
+            <i class="fa-solid fa-wallet"></i>
+            Pembayaran
+        </a>
+
+        <a href="{% url 'pengeluaran' %}">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Pengeluaran Operasional
+        </a>
+
+        <a href="{% url 'status_cucian' %}" class="active">
+            <i class="fa-solid fa-shirt"></i>
+            Status Cucian
+        </a>
+
+        <a href="{% url 'laporan' %}">
+            <i class="fa-solid fa-chart-column"></i>
+            Laporan
+        </a>
+
+        <a href="{% url 'notifikasi' %}">
+            <i class="fa-solid fa-bell"></i>
+            Notifikasi
+        </a>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <div class="header">
+            <h1>
+                <i class="fa-solid fa-shirt"></i>
+                Status Cucian
+            </h1>
+            <p>
+                Pantau dan perbarui proses pengerjaan cucian pelanggan Bali Raya Laundry.
+            </p>
+        </div>
+
+        <!-- PESAN DJANGO -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message
+                    {% if message.tags == 'success' %}success
+                    {% elif message.tags == 'error' %}error
+                    {% else %}warning{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- PENCARIAN -->
+        <div class="card">
+            <h3>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Cari Transaksi
+            </h3>
+
+            <form method="GET"
+                  action="{% url 'status_cucian' %}"
+                  class="search-box">
+
+                <input type="text"
+                       name="cari"
+                       value="{{ request.GET.cari_transaksi|default:'' }}"
+                       placeholder="Masukkan nomor nota transaksi"
+                       required>
+
+                <button type="submit" class="btn">
+                    <i class="fa-solid fa-search"></i>
+                    Cari
+                </button>
+
+                <a href="{% url 'status_cucian' %}"
+                   class="btn btn-reset">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </a>
+
+            </form>
+        </div>
+
+        <!-- INFORMASI TRANSAKSI -->
+        {% if transaksi_dipilih %}
+
+            <div class="card">
+                <h3>
+                    <i class="fa-solid fa-circle-info"></i>
+                    Informasi Transaksi
+                </h3>
+
+                <div class="info-grid">
+ 
+                    <div class="info-item">
+                        <label>Id Transaksi</label>
+                        <strong>{{ transaksi_dipilih.pk }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Nama Pelanggan</label>
+                        <strong>{{ transaksi_dipilih.pelanggan.nama_pelanggan }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Tanggal Masuk</label>
+                        <strong>
+                            {{ transaksi_dipilih.tanggal_masuk|date:"d-m-Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Estimasi Selesai</label>
+                        <strong>
+                            {{ transaksi_dipilih.tanggal_estimasi|date:"d-m-Y"|default:"-" }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Jenis Layanan</label>
+                        <strong>{{ transaksi_dipilih.jenis_layanan }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Berat Cucian</label>
+                        <strong>
+                            {{ transaksi_dipilih.berat }}
+                            {{ transaksi_dipilih.satuan }}
+                        </strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PROGRESS CUCIAN -->
+            <div class="card">
+                <h3>
+                    <i class="fa-solid fa-list-check"></i>
+                    Proses Pengerjaan Cucian
+                </h3>
+
+                <div class="progress-container">
+                    <div class="progress">
+
+                        <!-- DITERIMA -->
+                        <div class="step
+                            {% if transaksi_dipilih.status_cucian == 'Diterima' %}active
+                            {% elif transaksi_dipilih.status_cucian == 'Diproses' or transaksi_dipilih.status_cucian == 'Selesai' or transaksi_dipilih.status_cucian == 'Sudah Diambil' %}completed{% endif %}">
+
+                            <div class="circle">
+                                {% if transaksi_dipilih.status_cucian == 'Diproses' or transaksi_dipilih.status_cucian == 'Selesai' or transaksi_dipilih.status_cucian == 'Sudah Diambil' %}
+                                    ✓
+                                {% else %}
+                                    1
+                                {% endif %}
+                            </div>
+                            <p>Diterima</p>
+                        </div>
+
+                        <!-- DIPROSES -->
+                        <div class="step
+                            {% if transaksi_dipilih.status_cucian == 'Diproses' %}active
+                            {% elif transaksi_dipilih.status_cucian == 'Selesai' or transaksi_dipilih.status_cucian == 'Sudah Diambil' %}completed{% endif %}">
+
+                            <div class="circle">
+                                {% if transaksi_dipilih.status_cucian == 'Selesai' or transaksi_dipilih.status_cucian == 'Sudah Diambil' %}
+                                    ✓
+                                {% else %}
+                                    2
+                                {% endif %}
+                            </div>
+                            <p>Diproses</p>
+                        </div>
+
+                        <!-- SELESAI -->
+                        <div class="step
+                            {% if transaksi_dipilih.status_cucian == 'Selesai' %}active
+                            {% elif transaksi_dipilih.status_cucian == 'Sudah Diambil' %}completed{% endif %}">
+
+                            <div class="circle">
+                                {% if transaksi_dipilih.status_cucian == 'Sudah Diambil' %}
+                                    ✓
+                                {% else %}
+                                    3
+                                {% endif %}
+                            </div>
+                            <p>Selesai</p>
+                        </div>
+
+                        <!-- SUDAH DIAMBIL -->
+                        <div class="step
+                            {% if transaksi_dipilih.status_cucian == 'Sudah Diambil' %}active{% endif %}">
+
+                            <div class="circle">4</div>
+                            <p>Sudah Diambil</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FORM PERBARUI STATUS -->
+                <form method="POST"
+                      action="{% url 'status_cucian' %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="transaksi_id"
+                           value="{{ transaksi_dipilih.pk }}">
+
+                    <div class="form-group">
+                        <label for="statusBaru">
+                            Perbarui Status Cucian
+                        </label>
+
+                        <select name="status_cucian"
+                                id="statusBaru"
+                                required>
+
+                            <option value="Diterima"
+                                {% if transaksi_dipilih.status_cucian == 'Diterima' %}selected{% endif %}>
+                                Diterima
+                            </option>
+
+                            <option value="Diproses"
+                                {% if transaksi_dipilih.status_cucian == 'Diproses' %}selected{% endif %}>
+                                Diproses
+                            </option>
+
+                            <option value="Selesai"
+                                {% if transaksi_dipilih.status_cucian == 'Selesai' %}selected{% endif %}>
+                                Selesai
+                            </option>
+
+                            <option value="Sudah Diambil"
+                                {% if transaksi_dipilih.status_cucian == 'Sudah Diambil' %}selected{% endif %}>
+                                Sudah Diambil
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Simpan Perubahan Status
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- RIWAYAT PERUBAHAN STATUS -->
+            <div class="card">
+                <h3>
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Riwayat Perubahan Status
+                </h3>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Status</th>
+                                <th>Tanggal Perubahan</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for riwayat in riwayat_status %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        <span class="badge
+                                            {% if riwayat.status == 'Selesai' %}selesai
+                                            {% elif riwayat.status == 'Sudah Diambil' %}sudah-diambil
+                                            {% elif riwayat.status == 'Diproses' %}diproses{% endif %}">
+                                            {{ riwayat.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ riwayat.tanggal_perubahan|date:"d-m-Y H:i" }}
+                                    </td>
+
+                                    <td>
+                                        {{ riwayat.keterangan|default:"-" }}
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty">
+                                        Belum ada riwayat perubahan status.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        {% endif %}
+
+        <!-- DAFTAR TRANSAKSI -->
+        <div class="card">
+            <h3>
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Daftar Status Cucian
+            </h3>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>ID Transaksi</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Tanggal Masuk</th>
+                            <th>Status Terakhir</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaksi in daftar_transaksi %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+
+                                <td>
+                                    {{ transaksi.pk }}
+                                </td>
+
+                                <td>
+                                    {{ transaksi.pelanggan.nama_pelanggan }}
+                                </td>
+
+                                <td>
+                                    {{ transaksi.tanggal_masuk|date:"d-m-Y" }}
+                                </td>
+
+                                <td>
+                                    <span class="badge
+                                        {% if transaksi.status_cucian == 'Selesai' %}selesai
+                                        {% elif transaksi.status_cucian == 'Sudah Diambil' %}sudah-diambil
+                                        {% elif transaksi.status_cucian == 'Diproses' %}diproses{% endif %}">
+                                        {{ transaksi.status_cucian }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'status_cucian' %}?cari={{ transaksi.pk }}"
+                                       class="btn-detail">
+                                        <i class="fa-solid fa-eye"></i>
+                                        Detail
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Belum ada data transaksi cucian.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+    </script>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

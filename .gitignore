@@ -1,0 +1,25 @@
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database lokal
+*.sqlite3
+*.sql
+*.dump
+
+# File rahasia
+.env
+.env.*
+
+# File static hasil deployment
+staticfiles/
+
+# File sistem
+.DS_Store
+Thumbs.db

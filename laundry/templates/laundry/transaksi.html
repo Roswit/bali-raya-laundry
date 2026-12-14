@@ -1,0 +1,1219 @@
+
+<!DOCTYPE html>
+{% load l10n %}
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Transaksi - Bali Raya Laundry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: #F4FAFA;
+            color: #263445;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #167F83;
+            padding: 25px 15px;
+            color: white;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            transition: 0.3s;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #11696D;
+        }
+
+        /* KONTEN */
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: calc(100% - 240px);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #263445;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header h1 i {
+            color: #167F83;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(22,127,131,0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: #167F83;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title {
+            grid-column: 1 / -1;
+            color: #167F83;
+            font-size: 15px;
+            font-weight: bold;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #E5F1F0;
+            margin-top: 8px;
+        }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #37474F;
+        }
+
+        .form-group label i {
+            color: #167F83;
+            margin-right: 5px;
+            width: 16px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #D5E6E4;
+            border-radius: 6px;
+            outline: none;
+            background: white;
+            color: #263445;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #269B9B;
+            box-shadow: 0 0 0 2px rgba(38,155,155,0.10);
+        }
+
+        .form-group input[readonly] {
+            background: #EDF5F4;
+            color: #167F83;
+            font-weight: bold;
+        }
+
+        .info-pelanggan {
+            background: #EDF7F6;
+            border: 1px solid #D5E6E4;
+            padding: 13px;
+            border-radius: 7px;
+            font-size: 13px;
+            color: #55716F;
+            line-height: 1.8;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* RINGKASAN BIAYA */
+        .ringkasan {
+            background: #EDF7F6;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #D5E6E4;
+        }
+
+        .ringkasan-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid #D5E6E4;
+        }
+
+        .ringkasan-row:last-child {
+            border-bottom: none;
+        }
+
+        .ringkasan-row strong {
+            color: #167F83;
+        }
+
+        /* TOMBOL */
+        .btn {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #11696D;
+        }
+
+        .btn i {
+            margin-right: 7px;
+        }
+
+        /* TABEL */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #E8F0EF;
+            font-size: 14px;
+        }
+
+        th {
+            background: #EAF6F5;
+            color: #55716F;
+        }
+
+        td {
+            color: #37474F;
+        }
+
+        .btn-detail {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-detail:hover {
+            background: #11696D;
+        }
+
+        .status {
+            background: #FFF0CC;
+            color: #936500;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .status.lunas {
+            background: #DDF3E5;
+            color: #16743B;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .modal-content h2,
+        .modal-content h3 {
+            color: #167F83;
+            margin-bottom: 15px;
+        }
+
+        .modal-content h3 {
+            margin-top: 20px;
+        }
+
+        .modal-content p {
+            padding: 9px 0;
+            border-bottom: 1px solid #E8F0EF;
+            font-size: 14px;
+        }
+
+        .modal-content button {
+            padding: 10px 14px;
+            margin: 15px 5px 0 0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-print {
+            background: #55716F;
+        }
+
+        .btn-whatsapp {
+            background: #168B50;
+        }
+
+        .btn-close {
+            background: #89969A;
+        }
+
+        .error-message {
+            color: #C0392B;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 170px;
+                padding: 20px 10px;
+            }
+
+            .main-content {
+                margin-left: 170px;
+                width: calc(100% - 170px);
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width,
+            .section-title {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <h2><i class="fa-solid fa-shirt"></i> Bali Raya Laundry</h2>
+
+    <a href="{% url 'dashboard' %}">
+        <i class="fa-solid fa-house"></i> Dashboard
+    </a>
+
+    <a href="{% url 'pelanggan' %}">
+        <i class="fa-solid fa-users"></i> Data Pelanggan
+    </a>
+
+    <a href="{% url 'transaksi' %}" class="active">
+        <i class="fa-solid fa-receipt"></i> Transaksi Laundry
+    </a>
+
+    <a href="{% url 'pembayaran' %}">
+        <i class="fa-solid fa-wallet"></i> Pembayaran
+    </a>
+    <a href="{% url 'pengeluaran' %}">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Pengeluaran Operasional
+        </a>
+
+    <a href="{% url 'status_cucian' %}">
+        <i class="fa-solid fa-shirt"></i> Status Cucian
+    </a>
+
+    <a href="{% url 'laporan' %}">
+        <i class="fa-solid fa-chart-column"></i> Laporan
+    </a>
+
+    <a href="{% url 'notifikasi' %}">
+        <i class="fa-solid fa-bell"></i> Notifikasi
+    </a>
+</aside>
+
+<!-- KONTEN UTAMA -->
+<main class="main-content">
+
+    <div class="header">
+        <h1><i class="fa-solid fa-receipt"></i> Data Transaksi Laundry</h1>
+        <p>Kelola transaksi cucian pelanggan Bali Raya Laundry.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="error-message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <!-- FORM TRANSAKSI -->
+    <div class="card">
+        <h3><i class="fa-solid fa-circle-plus"></i> Tambah Transaksi Baru</h3>
+
+        <form id="formTransaksi" method="POST"
+              action="{% url 'transaksi' %}">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="section-title">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    Informasi Transaksi
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-hashtag"></i> ID Transaksi</label>
+                    <input type="text" value="Otomatis oleh sistem" readonly>
+                    <small>ID akan dibuat setelah transaksi disimpan.</small>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calendar-days"></i> Tanggal Masuk</label>
+                    <input type="date" name="tanggal_masuk"
+                           id="tanggal" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user"></i> Nama Pelanggan</label>
+                    <select name="pelanggan" id="pelanggan" required>
+                        <option value="">Pilih pelanggan</option>
+
+                        {% for pelanggan in daftar_pelanggan %}
+                        <option
+                            value="{{ pelanggan.pk }}"
+                            data-alamat="{{ pelanggan.alamat }}"
+                            data-telepon="{{ pelanggan.no_telepon }}"
+                            data-jenis="{{ pelanggan.jenis_pelanggan }}">
+                            {{ pelanggan.nama_pelanggan }}
+                        </option>
+                        {% empty %}
+                        <option value="" disabled>
+                            Belum ada data pelanggan
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-location-dot"></i> Alamat Pelanggan</label>
+                    <textarea id="alamat" rows="2" readonly
+                              placeholder="Otomatis dari Data Pelanggan"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-phone"></i> Telepon / HP</label>
+                    <input type="text" id="telepon" readonly
+                           placeholder="Otomatis dari Data Pelanggan">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-users"></i> Jenis Pelanggan</label>
+                    <input type="text" id="jenisPelanggan" readonly
+                           placeholder="Otomatis dari Data Pelanggan">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calendar-check"></i> Tanggal Selesai / Estimasi</label>
+                    <input type="date" name="tanggal_estimasi"
+                           id="estimasi" required>
+                </div>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    Detail Layanan Laundry
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-shirt"></i> Jenis Layanan</label>
+                    <select name="jenis_layanan" id="layanan" required>
+                        <option value="">Pilih jenis layanan</option>
+                        <option value="Cuci Setrika">Cuci Setrika</option>
+                        <option value="Cuci Lipat">Cuci Lipat</option>
+                        <option value="Cuci Saja">Cuci Saja</option>
+                        <option value="Setrika Saja">Setrika Saja</option>
+                        <option value="Cuci Selimut Saja">Cuci Selimut Saja</option>
+                        <option value="Cuci Sprei Saja">Cuci Sprei Saja</option>
+                        <option value="Cuci Bedcover Saja">Cuci Bedcover Saja</option>
+                        <option value="Cuci Komplit (Selimut, Bedcover, Sprei, Sarung Bantal, Sarung Guling)">
+                            Cuci Komplit
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-clock"></i> Keterangan Layanan</label>
+                    <select name="keterangan" id="keterangan" required>
+                        <option value="">Pilih keterangan</option>
+                        <option value="Reguler (4 Hari Cuci)">
+                            Reguler (4 Hari Cuci)
+                        </option>
+                        <option value="Satuan">Satuan</option>
+                        <option value="Express (1 Hari Cuci)">
+                            Express (1 Hari Cuci)
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-weight-scale"></i> Satuan Cucian</label>
+                    <select name="satuan" id="satuan" required>
+                        <option value="">Pilih satuan</option>
+                        <option value="Kg">Kilogram (Kg)</option>
+                        <option value="Pcs">Satuan (Pcs)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-boxes-stacked"></i> Berat / Jumlah Cucian</label>
+                    <input type="number" name="berat" id="berat"
+                           min="0.1" step="0.1"
+                           placeholder="Masukkan jumlah cucian" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-tag"></i> Harga per Kg / Pcs (Rp)</label>
+                    <input type="number" name="harga_per_kg" id="harga"
+                           min="0" step="1"
+                           placeholder="Masukkan harga satuan" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calculator"></i> Jumlah Total (Rp)</label>
+                    <input type="text" id="total" readonly
+                           placeholder="Dihitung otomatis">
+                </div>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    Informasi Pembayaran Awal
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-money-bill-wave"></i> DP Awal (Rp)</label>
+                    <input type="number" name="dp" id="dp"
+                           min="0" step="1" value="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-wallet"></i> Sisa Pembayaran (Rp)</label>
+                    <input type="text" id="sisa" readonly
+                           placeholder="Dihitung otomatis">
+                </div>
+
+                <div class="full-width ringkasan">
+                    <div class="ringkasan-row">
+                        <span>Total Biaya</span>
+                        <strong id="labelTotal">Rp 0</strong>
+                    </div>
+
+                    <div class="ringkasan-row">
+                        <span>DP Awal</span>
+                        <strong id="labelDP">Rp 0</strong>
+                    </div>
+
+                    <div class="ringkasan-row">
+                        <span>Sisa Pembayaran</span>
+                        <strong id="labelSisa">Rp 0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Simpan Transaksi
+            </button>
+
+        </form>
+    </div>
+
+    <!-- DAFTAR TRANSAKSI -->
+    <div class="card">
+        <h3><i class="fa-solid fa-table-list"></i> Daftar Transaksi</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Transaksi</th>
+                        <th>Tanggal Masuk</th>
+                        <th>Tanggal Selesai</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Jenis Layanan</th>
+                        <th>Berat / Jumlah</th>
+                        <th>Total Biaya</th>
+                        <th>DP</th>
+                        <th>Sisa</th>
+                        <th>Keterangan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in daftar_transaksi %}
+                    <tr>
+                        <td>{{ item.pk }}</td>
+                        <td>{{ item.tanggal_masuk|date:"d-m-Y" }}</td>
+                        <td>{{ item.tanggal_estimasi|date:"d-m-Y" }}</td>
+                        <td>{{ item.pelanggan.nama_pelanggan }}</td>
+                        <td>{{ item.jenis_layanan }}</td>
+                        <td>{{ item.berat }} {{ item.satuan }}</td>
+                        <td>Rp {{ item.total_biaya }}</td>
+                        <td>Rp {{ item.dp }}</td>
+                        <td>Rp {{ item.sisa_pembayaran }}</td>
+                        <td>{{ item.keterangan }}</td>
+
+                        <td>
+                            <!-- TOMBOL DETAIL: ANGKA MENGGUNAKAN FORMAT INTERNASIONAL -->
+                            <button type="button"
+                                class="btn-detail"
+
+                                data-id="{{ item.pk }}"
+                                data-nama="{{ item.pelanggan.nama_pelanggan|default:'' }}"
+                                data-alamat="{{ item.pelanggan.alamat|default:'' }}"
+                                data-telepon="{{ item.pelanggan.no_telepon|default:'' }}"
+                                data-tanggal="{{ item.tanggal_masuk|date:'d-m-Y' }}"
+                                data-estimasi="{{ item.tanggal_estimasi|date:'d-m-Y' }}"
+                                data-layanan="{{ item.jenis_layanan|default:'' }}"
+                                data-berat="{{ item.berat|default:0|unlocalize }}"
+                                data-satuan="{{ item.satuan|default:'' }}"
+                                data-harga="{{ item.harga_per_kg|default:0|unlocalize }}"
+                                data-total="{{ item.total_biaya|default:0|unlocalize }}"
+                                data-dp="{{ item.dp|default:0|unlocalize }}"
+                                data-sisa="{{ item.sisa_pembayaran|default:0|unlocalize }}"
+                                data-keterangan="{{ item.keterangan|default:'' }}">
+
+                                <i class="fa-solid fa-eye"></i> Detail
+                            </button>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" style="text-align:center;">
+                            Belum ada transaksi.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- MODAL DETAIL -->
+<div id="modalDetail" class="modal">
+    <div class="modal-content">
+
+        <h2>
+            <i class="fa-solid fa-file-invoice"></i>
+            Detail Transaksi
+        </h2>
+
+        <h3>Informasi Transaksi</h3>
+
+        <p><strong>ID Transaksi:</strong> <span id="dId"></span></p>
+        <p><strong>Nama Pelanggan:</strong> <span id="dPelanggan"></span></p>
+        <p><strong>Alamat:</strong> <span id="dAlamat"></span></p>
+        <p><strong>Telepon:</strong> <span id="dTelepon"></span></p>
+        <p><strong>Tanggal Masuk:</strong> <span id="dTanggal"></span></p>
+        <p><strong>Tanggal Selesai:</strong> <span id="dEstimasi"></span></p>
+
+        <h3>Detail Layanan</h3>
+
+        <p><strong>Jenis Layanan:</strong> <span id="dLayanan"></span></p>
+        <p><strong>Berat / Jumlah:</strong> <span id="dBerat"></span></p>
+        <p><strong>Harga Satuan:</strong> <span id="dHarga"></span></p>
+        <p><strong>Keterangan:</strong> <span id="dKeterangan"></span></p>
+
+        <h3>Rincian Biaya</h3>
+
+        <p><strong>Total Biaya:</strong> <span id="dTotal"></span></p>
+        <p><strong>DP Awal:</strong> <span id="dDP"></span></p>
+        <p><strong>Sisa Pembayaran:</strong> <span id="dSisa"></span></p>
+
+        <button class="btn-print" onclick="cetakNota()">
+            <i class="fa-solid fa-print"></i> Cetak Nota
+        </button>
+
+        <button class="btn-whatsapp" onclick="kirimWhatsApp()">
+            <i class="fa-brands fa-whatsapp"></i> Kirim WhatsApp
+        </button>
+
+        <button class="btn-close" onclick="tutupDetail()">
+            <i class="fa-solid fa-xmark"></i> Tutup
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+    // ==========================================
+    // MENGAMBIL ELEMEN FORM
+    // ==========================================
+
+    const pelanggan = document.getElementById('pelanggan');
+    const tanggal = document.getElementById('tanggal');
+    const estimasi = document.getElementById('estimasi');
+    const satuan = document.getElementById('satuan');
+    const berat = document.getElementById('berat');
+    const harga = document.getElementById('harga');
+    const dp = document.getElementById('dp');
+    const total = document.getElementById('total');
+    const sisa = document.getElementById('sisa');
+
+    let transaksiAktif = null;
+
+
+    // ==========================================
+    // FORMAT RUPIAH
+    // ==========================================
+
+    function rupiah(angka) {
+
+        // Mengubah koma desimal menjadi titik jika diperlukan
+        const teks = String(angka ?? '0').trim().replace(',', '.');
+
+        const nilai = parseFloat(teks);
+
+        if (!Number.isFinite(nilai)) {
+            return 'Rp 0';
+        }
+
+        return 'Rp ' + nilai.toLocaleString('id-ID', {
+            maximumFractionDigits: 2
+        });
+    }
+
+
+    // ==========================================
+    // DATA PELANGGAN OTOMATIS
+    // ==========================================
+
+    pelanggan.addEventListener('change', function() {
+
+        const pilihan = this.options[this.selectedIndex];
+
+        document.getElementById('alamat').value =
+            pilihan.dataset.alamat || '';
+
+        document.getElementById('telepon').value =
+            pilihan.dataset.telepon || '';
+
+        document.getElementById('jenisPelanggan').value =
+            pilihan.dataset.jenis || '';
+
+    });
+
+
+    // ==========================================
+    // TANGGAL MASUK OTOMATIS
+    // ==========================================
+
+    tanggal.value = new Date().toLocaleDateString('en-CA');
+
+
+    // ==========================================
+    // ESTIMASI SELESAI BERDASARKAN KETERANGAN
+    // ==========================================
+
+    document.getElementById('keterangan').addEventListener('change', function() {
+
+        if (!tanggal.value) return;
+
+        const hari = this.value.includes('4 Hari') ? 4 :
+                     this.value.includes('1 Hari') ? 1 : 0;
+
+        if (hari > 0) {
+
+            const tgl = new Date(tanggal.value + 'T00:00:00');
+
+            tgl.setDate(tgl.getDate() + hari);
+
+            const tahun = tgl.getFullYear();
+
+            const bulan = String(tgl.getMonth() + 1).padStart(2, '0');
+
+            const tanggalSelesai = String(tgl.getDate()).padStart(2, '0');
+
+            estimasi.value = `${tahun}-${bulan}-${tanggalSelesai}`;
+        }
+
+    });
+
+
+    tanggal.addEventListener('change', function() {
+
+        document.getElementById('keterangan').dispatchEvent(
+            new Event('change')
+        );
+
+    });
+
+
+    // ==========================================
+    // PERHITUNGAN TOTAL DAN SISA PEMBAYARAN
+    // ==========================================
+
+    function hitungBiaya() {
+
+        const jumlah = Number(berat.value) || 0;
+
+        const hargaSatuan = Number(harga.value) || 0;
+
+        const uangDP = Number(dp.value) || 0;
+
+        const totalBiaya = jumlah * hargaSatuan;
+
+        const sisaBayar = Math.max(totalBiaya - uangDP, 0);
+
+        total.value = rupiah(totalBiaya);
+
+        sisa.value = rupiah(sisaBayar);
+
+        document.getElementById('labelTotal').textContent =
+            rupiah(totalBiaya);
+
+        document.getElementById('labelDP').textContent =
+            rupiah(uangDP);
+
+        document.getElementById('labelSisa').textContent =
+            rupiah(sisaBayar);
+
+    }
+
+    berat.addEventListener('input', hitungBiaya);
+
+    harga.addEventListener('input', hitungBiaya);
+
+    dp.addEventListener('input', hitungBiaya);
+
+
+    // ==========================================
+    // VALIDASI FORM
+    // ==========================================
+
+    document.getElementById('formTransaksi').addEventListener('submit', function(event) {
+
+        const jumlah = Number(berat.value);
+
+        const hargaSatuan = Number(harga.value);
+
+        const uangDP = Number(dp.value);
+
+        const totalBiaya = jumlah * hargaSatuan;
+
+        if (!pelanggan.value) {
+
+            event.preventDefault();
+
+            alert('Silakan pilih pelanggan terlebih dahulu.');
+
+            return;
+        }
+
+        if (!satuan.value) {
+
+            event.preventDefault();
+
+            alert('Silakan pilih satuan Kg atau Pcs.');
+
+            return;
+        }
+
+        if (jumlah <= 0 || hargaSatuan <= 0) {
+
+            event.preventDefault();
+
+            alert('Jumlah dan harga harus lebih dari nol.');
+
+            return;
+        }
+
+        if (uangDP < 0 || uangDP > totalBiaya) {
+
+            event.preventDefault();
+
+            alert('DP tidak boleh kurang dari nol atau melebihi total biaya.');
+
+            return;
+        }
+
+    });
+
+
+    // ==========================================
+    // DETAIL TRANSAKSI
+    // ==========================================
+
+    document.querySelectorAll('.btn-detail').forEach(function(button) {
+
+        button.addEventListener('click', function() {
+
+            const data = this.dataset;
+
+            // Simpan data transaksi yang sedang dibuka
+            transaksiAktif = {
+
+                id: data.id,
+
+                nama: data.nama,
+
+                alamat: data.alamat,
+
+                telepon: data.telepon,
+
+                tgl: data.tanggal,
+
+                estimasiTgl: data.estimasi,
+
+                layanan: data.layanan,
+
+                jumlah: data.berat,
+
+                satuanItem: data.satuan,
+
+                hargaItem: data.harga,
+
+                totalItem: data.total,
+
+                dpItem: data.dp,
+
+                sisaItem: data.sisa,
+
+                keterangan: data.keterangan
+
+            };
+
+
+            // INFORMASI TRANSAKSI
+
+            document.getElementById('dId').textContent =
+                data.id;
+
+            document.getElementById('dPelanggan').textContent =
+                data.nama;
+
+            document.getElementById('dAlamat').textContent =
+                data.alamat;
+
+            document.getElementById('dTelepon').textContent =
+                data.telepon;
+
+            document.getElementById('dTanggal').textContent =
+                data.tanggal;
+
+            document.getElementById('dEstimasi').textContent =
+                data.estimasi;
+
+
+            // DETAIL LAYANAN
+
+            document.getElementById('dLayanan').textContent =
+                data.layanan;
+
+            document.getElementById('dBerat').textContent =
+                data.berat + ' ' + data.satuan;
+
+            document.getElementById('dHarga').textContent =
+                rupiah(data.harga);
+
+            document.getElementById('dKeterangan').textContent =
+                data.keterangan;
+
+
+            // RINCIAN BIAYA
+
+            document.getElementById('dTotal').textContent =
+                rupiah(data.total);
+
+            document.getElementById('dDP').textContent =
+                rupiah(data.dp);
+
+            document.getElementById('dSisa').textContent =
+                rupiah(data.sisa);
+
+
+            // TAMPILKAN MODAL
+
+            document.getElementById('modalDetail').style.display = 'flex';
+
+        });
+
+    });
+
+
+    // ==========================================
+    // TUTUP MODAL DETAIL
+    // ==========================================
+
+    function tutupDetail() {
+
+        document.getElementById('modalDetail').style.display = 'none';
+
+    }
+
+
+    // ==========================================
+    // CETAK NOTA
+    // ==========================================
+
+    function cetakNota() {
+
+        if (!transaksiAktif) return;
+
+        const item = transaksiAktif;
+
+        const jendela = window.open('', '_blank');
+
+        if (!jendela) {
+
+            alert('Izinkan pop-up browser untuk mencetak nota.');
+
+            return;
+        }
+
+        jendela.document.write(`
+
+            <!DOCTYPE html>
+            <html>
+            <head>
+
+                <title>Transaksi ${item.id}</title>
+
+                <style>
+
+                    body {
+                        font-family: Arial;
+                        padding: 25px;
+                        color: #333;
+                    }
+
+                    .nota {
+                        max-width: 450px;
+                        margin: auto;
+                        border: 1px solid #ccc;
+                        padding: 20px;
+                    }
+
+                    h2, h3, p {
+                        margin-bottom: 10px;
+                    }
+
+                    hr {
+                        margin: 15px 0;
+                    }
+
+                </style>
+
+            </head>
+
+            <body>
+
+                <div class="nota">
+
+                    <h2>BALI RAYA LAUNDRY</h2>
+
+                    <p>Nota Transaksi Laundry</p>
+
+                    <hr>
+
+                    <p>ID Transaksi: ${item.id}</p>
+
+                    <p>Nama: ${item.nama}</p>
+
+                    <p>Alamat: ${item.alamat}</p>
+
+                    <p>HP: ${item.telepon}</p>
+
+                    <p>Tanggal Masuk: ${item.tgl}</p>
+
+                    <p>Tanggal Selesai: ${item.estimasiTgl}</p>
+
+                    <hr>
+
+                    <p>Layanan: ${item.layanan}</p>
+
+                    <p>Jumlah: ${item.jumlah} ${item.satuanItem}</p>
+
+                    <p>Harga Satuan: ${rupiah(item.hargaItem)}</p>
+
+                    <p>Keterangan: ${item.keterangan}</p>
+
+                    <hr>
+
+                    <h3>Rincian Biaya</h3>
+
+                    <p>Total: ${rupiah(item.totalItem)}</p>
+
+                    <p>DP Awal: ${rupiah(item.dpItem)}</p>
+
+                    <p>Sisa: ${rupiah(item.sisaItem)}</p>
+
+                    <hr>
+
+                    <p>Terima kasih telah menggunakan jasa kami.</p>
+
+                </div>
+
+                <script>
+
+                    window.onload = function() {
+                        window.print();
+                    };
+
+                <\/script>
+
+            </body>
+            </html>
+
+        `);
+
+        jendela.document.close();
+
+    }
+
+
+    // ==========================================
+    // KIRIM INFORMASI TRANSAKSI MELALUI WHATSAPP
+    // ==========================================
+
+    function kirimWhatsApp() {
+
+        if (!transaksiAktif) return;
+
+        const item = transaksiAktif;
+
+        let nomor = item.telepon.replace(/\D/g, '');
+
+        if (nomor.startsWith('0')) {
+
+            nomor = '62' + nomor.substring(1);
+
+        }
+
+        if (!nomor) {
+
+            alert('Nomor HP pelanggan belum tersedia.');
+
+            return;
+        }
+
+        const pesan = `
+
+Halo ${item.nama},
+
+Berikut informasi transaksi Anda di Bali Raya Laundry.
+
+ID Transaksi: ${item.id}
+
+Tanggal Masuk: ${item.tgl}
+
+Tanggal Selesai: ${item.estimasiTgl}
+
+Jenis Layanan: ${item.layanan}
+
+Jumlah Cucian: ${item.jumlah} ${item.satuanItem}
+
+Harga Satuan: ${rupiah(item.hargaItem)}
+
+Keterangan: ${item.keterangan}
+
+Total Biaya: ${rupiah(item.totalItem)}
+
+DP Awal: ${rupiah(item.dpItem)}
+
+Sisa Pembayaran: ${rupiah(item.sisaItem)}
+
+Terima kasih telah menggunakan jasa Bali Raya Laundry.
+
+        `;
+
+        window.open(
+            'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan),
+            '_blank'
+        );
+
+    }
+
+</script>
+</script>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

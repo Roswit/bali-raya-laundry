@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    {% load humanize %}
+    {% load l10n %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran - Bali Raya Laundry</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: #F4FAFA;
+            color: #263445;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #167F83;
+            padding: 25px 15px;
+            color: white;
+            position: fixed;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar h2 i {
+            font-size: 22px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #11696D;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px;
+            width: calc(100% - 240px);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #263445;
+            margin-bottom: 8px;
+        }
+
+        .header h1 i {
+            color: #167F83;
+            margin-right: 8px;
+        }
+
+        .header p {
+            color: #718096;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: #167F83;
+        }
+
+        .card h3 i {
+            margin-right: 8px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(22, 127, 131, 0.08);
+            border: 1px solid #E5F1F0;
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .summary-card h2 {
+            color: #167F83;
+            font-size: 22px;
+        }
+
+        .summary-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #DDF3F1;
+            color: #167F83;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #37474F;
+        }
+
+        .form-group label i {
+            color: #167F83;
+            margin-right: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #D5E6E4;
+            border-radius: 6px;
+            outline: none;
+            background: white;
+            color: #263445;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #269B9B;
+            box-shadow: 0 0 0 2px rgba(38, 155, 155, 0.10);
+        }
+
+        .form-group input[readonly] {
+            background: #EAF6F5;
+            color: #167F83;
+            font-weight: bold;
+        }
+
+        .full-width {
+            grid-column: 1 / 3;
+        }
+
+        .payment-info {
+            background: #EAF6F5;
+            border: 1px solid #D5E6E4;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 18px;
+        }
+
+        .payment-info p {
+            font-size: 13px;
+            color: #55716F;
+            line-height: 1.7;
+        }
+
+        .btn {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #11696D;
+        }
+
+        .btn:disabled {
+            background: #9BAEAE;
+            cursor: not-allowed;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #E8F0EF;
+            font-size: 14px;
+        }
+
+        th {
+            background: #EAF6F5;
+            color: #55716F;
+        }
+
+        th i {
+            color: #167F83;
+            margin-right: 6px;
+        }
+
+        td {
+            color: #37474F;
+        }
+
+        .status {
+            display: inline-block;
+            background: #FFF0CC;
+            color: #936500;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .status.lunas {
+            background: #DDF3E5;
+            color: #16743B;
+        }
+
+        .status.belum {
+            background: #FFE0E0;
+            color: #A52A2A;
+        }
+
+        .btn-detail {
+            background: #167F83;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-detail:hover {
+            background: #11696D;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .modal-content h2 {
+            color: #167F83;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            padding: 10px 0;
+            border-bottom: 1px solid #E8F0EF;
+            font-size: 14px;
+        }
+
+        .btn-close {
+            background: #89969A;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin-top: 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #DDF3E5;
+            color: #16743B;
+        }
+
+        .message.error {
+            background: #FFE0E0;
+            color: #A52A2A;
+        }
+
+        @media (max-width: 800px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 170px;
+                padding: 20px 10px;
+            }
+
+            .sidebar h2 {
+                font-size: 15px;
+            }
+
+            .sidebar a {
+                font-size: 12px;
+                gap: 8px;
+            }
+
+            .main-content {
+                margin-left: 170px;
+                width: calc(100% - 170px);
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2><i class="fa-solid fa-basket-shopping"></i> Bali Raya Laundry</h2>
+
+        <a href="{% url 'dashboard' %}">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+
+        <a href="{% url 'pelanggan' %}">
+            <i class="fa-solid fa-users"></i> Data Pelanggan
+        </a>
+
+        <a href="{% url 'transaksi' %}">
+            <i class="fa-solid fa-receipt"></i> Transaksi Laundry
+        </a>
+
+        <a href="{% url 'pembayaran' %}" class="active">
+            <i class="fa-solid fa-wallet"></i> Pembayaran
+        </a>
+        <a href="{% url 'pengeluaran' %}">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Pengeluaran Operasional
+        </a>
+
+        <a href="{% url 'status_cucian' %}">
+            <i class="fa-solid fa-shirt"></i> Status Cucian
+        </a>
+
+        <a href="{% url 'laporan' %}">
+            <i class="fa-solid fa-chart-column"></i> Laporan
+        </a>
+
+        <a href="{% url 'notifikasi' %}">
+            <i class="fa-solid fa-bell"></i> Notifikasi
+        </a>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <div class="header">
+            <h1><i class="fa-solid fa-wallet"></i> Pembayaran Laundry</h1>
+            <p>Kelola pembayaran dan pelunasan transaksi Bali Raya Laundry.</p>
+        </div>
+
+        <!-- PESAN DJANGO -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- RINGKASAN -->
+        <div class="summary">
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Total Pembayaran Masuk</p>
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                    </div>
+                </div>
+                <h2>Rp {{ total_pembayaran_masuk|default:0|floatformat:0|intcomma }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Total Sisa Pembayaran</p>
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+                <h2>Rp {{ total_sisa_pembayaran|default:0|floatformat:0|intcomma }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Transaksi Belum Lunas</p>
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+                <h2>{{ jumlah_belum_lunas|default:0 }}</h2>
+            </div>
+
+        </div>
+
+        <!-- FORM TAMBAH PEMBAYARAN -->
+        <div class="card">
+            <h3><i class="fa-solid fa-circle-plus"></i> Tambah Pembayaran</h3>
+
+            <form method="POST" action="{% url 'pembayaran' %}" id="formPembayaran">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+                        <label>
+                            <i class="fa-solid fa-receipt"></i>
+                            Pilih Transaksi
+                        </label>
+
+                        <select name="transaksi_id" id="transaksi" required>
+                            <option value="">-- Pilih transaksi yang belum lunas --</option>
+
+                            {% for transaksi in transaksi_belum_lunas %}
+                            <option
+                                value="{{ transaksi.pk }}"
+                                data-pelanggan="{{ transaksi.pelanggan.nama_pelanggan }}"
+                                data-total="{{ transaksi.total_biaya }}"
+                                data-dp="{{ transaksi.dp|default:0 }}"
+                                data-sisa="{{ transaksi.sisa_pembayaran }}"
+                            >
+                                {{ transaksi.pk }} -
+                                {{ transaksi.pelanggan.nama_pelanggan }}
+                                (Sisa: Rp {{ transaksi.sisa_pembayaran|floatformat:0|intcomma }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-user"></i>
+                            Nama Pelanggan
+                        </label>
+                        <input type="text" id="namaPelanggan" readonly
+                               placeholder="Otomatis dari transaksi">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-money-bill"></i>
+                            Total Biaya Transaksi (Rp)
+                        </label>
+                        <input type="text" id="totalBiaya" readonly
+                               placeholder="Total transaksi">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                            DP Tercatat (Rp)
+                        </label>
+                        <input type="text" id="dpTercatat" readonly
+                               placeholder="DP dari transaksi">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            Sisa Tagihan Sebelum Pembayaran (Rp)
+                        </label>
+                        <input type="text" id="sisaSebelumnya" readonly
+                               placeholder="Sisa tagihan">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            Jumlah Tunai (Rp)
+                        </label>
+                        <input type="number" name="jumlah_tunai" id="jumlahTunai"
+                               min="0" step="1" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-qrcode"></i>
+                            Jumlah QRIS (Rp)
+                        </label>
+                        <input type="number" name="jumlah_qris" id="jumlahQris"
+                               min="0" step="1" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calculator"></i>
+                            Total Pembayaran Ini (Rp)
+                        </label>
+                        <input type="text" id="totalPembayaran" readonly
+                               placeholder="Otomatis dihitung">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar-days"></i>
+                            Tanggal Pembayaran
+                        </label>
+                        <input type="date" name="tanggal_pembayaran"
+                               id="tanggalPembayaran"
+                               value="{% now 'Y-m-d' %}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-wallet"></i>
+                            Metode Pembayaran
+                        </label>
+                        <input type="text" id="metodePembayaran" readonly
+                               placeholder="Otomatis berdasarkan nominal">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Perkiraan Sisa Setelah Pembayaran (Rp)
+                        </label>
+                        <input type="text" id="sisaSetelah" readonly
+                               placeholder="Sisa setelah pembayaran">
+                    </div>
+
+                </div>
+
+                <div class="payment-info">
+                    <p>
+                        <strong>Informasi:</strong><br>
+                        1. DP sudah dicatat pada halaman Transaksi Laundry sehingga tidak perlu dimasukkan kembali di sini.<br>
+                        2. Jika pelanggan membayar menggunakan Tunai dan QRIS sekaligus, masukkan nominal pada kedua kolom.<br>
+                        3. Total pembayaran tidak boleh melebihi sisa tagihan.<br>
+                        4. Status lunas akan diperbarui berdasarkan total DP dan pembayaran yang sudah tercatat.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn" id="btnSimpan">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Simpan Pembayaran
+                </button>
+
+            </form>
+        </div>
+
+        <!-- RIWAYAT PEMBAYARAN -->
+        <div class="card">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Pembayaran</h3>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>ID Transaksi</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Tanggal</th>
+                            <th>Tunai</th>
+                            <th>QRIS</th>
+                            <th>Total Dibayar</th>
+                            <th>Metode</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for pembayaran in riwayat_pembayaran %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ pembayaran.transaksi.pk }}</td>
+                            <td>{{ pembayaran.transaksi.pelanggan.nama_pelanggan }}</td>
+                            <td>{{ pembayaran.tanggal_pembayaran|date:"d-m-Y" }}</td>
+                            <td>Rp {{ pembayaran.jumlah_tunai|default:0|floatformat:0|intcomma }}</td>
+                            <td>Rp {{ pembayaran.jumlah_qris|default:0|floatformat:0|intcomma }}</td>
+                            <td>Rp {{ pembayaran.jumlah_pembayaran|default:0|floatformat:0|intcomma }}</td>
+                            <td>{{ pembayaran.metode_pembayaran }}</td>
+                            <td>
+                                <button type="button" class="btn-detail"
+                                    onclick="lihatDetail(
+                                        '{{ pembayaran.transaksi.pk|escapejs }}',
+                                        '{{ pembayaran.transaksi.pelanggan.nama_pelanggan|escapejs }}',
+                                        '{{ pembayaran.tanggal_pembayaran|date:"d-m-Y" }}',
+                                        '{{ pembayaran.jumlah_tunai|default:0 }}',
+                                        '{{ pembayaran.jumlah_qris|default:0 }}',
+                                        '{{ pembayaran.jumlah_pembayaran|default:0 }}',
+                                        '{{ pembayaran.metode_pembayaran|escapejs }}'
+                                    )">
+                                    <i class="fa-solid fa-eye"></i> Detail
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="empty-row">
+                                Belum ada riwayat pembayaran.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL DETAIL PEMBAYARAN -->
+    <div id="modalDetail" class="modal">
+        <div class="modal-content">
+
+            <h2>
+                <i class="fa-solid fa-file-invoice"></i>
+                Detail Pembayaran
+            </h2>
+
+            <p><strong>ID Transaksi:</strong> <span id="dTransaksi"></span></p>
+            <p><strong>Nama Pelanggan:</strong> <span id="dPelanggan"></span></p>
+            <p><strong>Tanggal Pembayaran:</strong> <span id="dTanggal"></span></p>
+            <p><strong>Jumlah Tunai:</strong> <span id="dTunai"></span></p>
+            <p><strong>Jumlah QRIS:</strong> <span id="dQris"></span></p>
+            <p><strong>Total Pembayaran:</strong> <span id="dTotal"></span></p>
+            <p><strong>Metode Pembayaran:</strong> <span id="dMetode"></span></p>
+
+            <button type="button" class="btn-close" onclick="tutupDetail()">
+                <i class="fa-solid fa-xmark"></i> Tutup
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        function rupiah(angka) {
+            const nilai = Number(String(angka ?? 0).replace(',', '.'));
+
+        if (!Number.isFinite(nilai)) {
+            return 'Rp0';
+        }
+
+        return 'Rp ' + nilai.toLocaleString('id-ID');
+}
+        
+
+        const pilihanTransaksi = document.getElementById('transaksi');
+        const jumlahTunai = document.getElementById('jumlahTunai');
+        const jumlahQris = document.getElementById('jumlahQris');
+
+        let sisaTagihan = 0;
+
+        // Mengambil data transaksi yang dipilih
+        pilihanTransaksi.addEventListener('change', function () {
+            const pilihan = this.options[this.selectedIndex];
+
+            if (!this.value) {
+                document.getElementById('namaPelanggan').value = '';
+                document.getElementById('totalBiaya').value = '';
+                document.getElementById('dpTercatat').value = '';
+                document.getElementById('sisaSebelumnya').value = '';
+
+                sisaTagihan = 0;
+                hitungPembayaran();
+                return;
+            }
+            // Mengambil data dari database melalui atribut HTML
+            const nama = pilihan.getAttribute('data-pelanggan');
+            const total = parseFloat(pilihan.getAttribute('data-total'));
+            const dp = parseFloat(pilihan.getAttribute('data-dp'));
+            const sisa = parseFloat(pilihan.getAttribute('data-sisa'));
+       
+             // Memastikan data berhasil dibaca
+            if (
+            !nama ||
+            !Number.isFinite(total) ||
+            !Number.isFinite(dp) ||
+            !Number.isFinite(sisa)
+            ) {
+                alert('Data transaksi tidak berhasil dibaca. Periksa data HTML transaksi.');
+                console.error('Data transaksi:', pilihan.outerHTML);
+                return;
+            }
+            sisaTagihan = sisa; 
+             // Mengisi data secara otomatis
+            document.getElementById('namaPelanggan').value = nama;
+            document.getElementById('totalBiaya').value = rupiah(total);
+            document.getElementById('dpTercatat').value = rupiah(dp);
+            document.getElementById('sisaSebelumnya').value = rupiah(sisaTagihan);
+
+            jumlahTunai.value = 0;
+            jumlahQris.value = 0;
+
+            hitungPembayaran();
+        });
+
+        // Menghitung pembayaran tunai + QRIS
+        function hitungPembayaran() {
+            const tunai = Number(jumlahTunai.value || 0);
+            const qris = Number(jumlahQris.value || 0);
+            const totalBayar = tunai + qris;
+            const sisa = sisaTagihan - totalBayar;
+
+            document.getElementById('totalPembayaran').value =
+                rupiah(totalBayar);
+
+            document.getElementById('sisaSetelah').value =
+                sisa >= 0 ? rupiah(sisa) : 'Melebihi sisa tagihan';
+
+            let metode = '';
+
+            if (tunai > 0 && qris > 0) {
+                metode = 'Tunai + QRIS';
+            } else if (tunai > 0) {
+                metode = 'Tunai';
+            } else if (qris > 0) {
+                metode = 'QRIS';
+            }
+
+            document.getElementById('metodePembayaran').value = metode;
+
+            const tombol = document.getElementById('btnSimpan');
+
+            tombol.disabled =
+                !pilihanTransaksi.value ||
+                totalBayar <= 0 ||
+                sisa < 0;
+        }
+
+        jumlahTunai.addEventListener('input', hitungPembayaran);
+        jumlahQris.addEventListener('input', hitungPembayaran);
+
+        // Validasi sebelum dikirim ke Django
+        document.getElementById('formPembayaran')
+            .addEventListener('submit', function(event) {
+
+                const tunai = Number(jumlahTunai.value || 0);
+                const qris = Number(jumlahQris.value || 0);
+                const totalBayar = tunai + qris;
+
+                if (!pilihanTransaksi.value) {
+                    event.preventDefault();
+                    alert('Silakan pilih transaksi terlebih dahulu.');
+                    return;
+                }
+
+                if (totalBayar <= 0) {
+                    event.preventDefault();
+                    alert('Masukkan jumlah pembayaran tunai atau QRIS.');
+                    return;
+                }
+
+                if (totalBayar > sisaTagihan) {
+                    event.preventDefault();
+                    alert('Jumlah pembayaran melebihi sisa tagihan!');
+                    return;
+                }
+            });
+
+        // Detail pembayaran
+        function lihatDetail(transaksi, pelanggan, tanggal,
+                             tunai, qris, total, metode) {
+
+            document.getElementById('dTransaksi').textContent = transaksi;
+            document.getElementById('dPelanggan').textContent = pelanggan;
+            document.getElementById('dTanggal').textContent = tanggal;
+            document.getElementById('dTunai').textContent = rupiah(tunai);
+            document.getElementById('dQris').textContent = rupiah(qris);
+            document.getElementById('dTotal').textContent = rupiah(total);
+            document.getElementById('dMetode').textContent = metode;
+
+            document.getElementById('modalDetail').style.display = 'flex';
+        }
+
+        function tutupDetail() {
+            document.getElementById('modalDetail').style.display = 'none';
+        }
+
+        // Tutup modal jika area luar modal diklik
+        document.getElementById('modalDetail').addEventListener('click', function(event) {
+            if (event.target === this) {
+                tutupDetail();
+            }
+        });
+    </script>
+    </script>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</body>
+</html>
