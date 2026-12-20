@@ -7,3 +7,4 @@ gunicorn
 psycopg[binary]
 whitenoise
 dj-database-url
+midtransclient==1.4.2

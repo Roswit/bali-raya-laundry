@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
@@ -360,6 +359,72 @@ class Pembayaran(models.Model):
 
 
 # ==========================================
+# MODEL TRANSAKSI QRIS MIDTRANS
+# ==========================================
+
+class TransaksiGateway(models.Model):
+
+    PILIHAN_STATUS = [
+        ('pending', 'Menunggu Pembayaran'),
+        ('settlement', 'Berhasil'),
+        ('capture', 'Berhasil'),
+        ('expire', 'Kedaluwarsa'),
+        ('cancel', 'Dibatalkan'),
+        ('deny', 'Ditolak'),
+        ('failure', 'Gagal'),
+    ]
+
+    transaksi = models.ForeignKey(
+        Transaksi,
+        on_delete=models.PROTECT,
+        related_name='transaksi_gateway'
+    )
+
+    order_id = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    transaction_id = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    jumlah = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=PILIHAN_STATUS,
+        default='pending'
+    )
+
+    qr_code_url = models.URLField(
+        max_length=1000,
+        blank=True
+    )
+
+    tanggal_dibuat = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    tanggal_diperbarui = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        db_table = 'transaksi_gateway'
+        ordering = ['-tanggal_dibuat']
+        verbose_name = 'Transaksi Gateway'
+        verbose_name_plural = 'Transaksi Gateway'
+
+    def __str__(self):
+        return f'{self.order_id} - {self.status}'
+
+
+# ==========================================
 # MODEL PENGELUARAN OPERASIONAL
 # ==========================================
 
@@ -432,7 +497,7 @@ class Pengeluaran(models.Model):
 
 class RiwayatStatusCucian(models.Model):
 
-    PILIHAN_STATUS = [
+    PILIHAN_STATUS =[
         ('Diterima', 'Diterima'),
         ('Diproses', 'Diproses'),
         ('Selesai', 'Selesai'),

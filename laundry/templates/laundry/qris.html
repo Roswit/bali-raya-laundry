@@ -1,0 +1,217 @@
+
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran QRIS - Bali Raya Laundry</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f5f7f8;
+        }
+        .warna-utama {
+            background-color: #167F83;
+        }
+        .teks-utama {
+            color: #167F83;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-header text-white text-center py-4 rounded-top-4 warna-utama">
+                    <h4 class="fw-bold mb-1">
+                        <i class="fas fa-qrcode me-2"></i>
+                        Pembayaran QRIS
+                    </h4>
+                    <small>Bali Raya Laundry</small>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+                        <p class="text-muted mb-1">Total Pembayaran</p>
+                        <h2 class="fw-bold teks-utama">
+                            Rp {{ gateway.jumlah|floatformat:0|intcomma }}
+                        </h2>
+                        <span class="badge bg-warning text-dark px-3 py-2">
+                            Menunggu Pembayaran
+                        </span>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Detail Transaksi</h6>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">ID Transaksi</span>
+                            <strong>{{ data_transaksi.pk }}</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Nama Pelanggan</span>
+                            <strong>{{ data_transaksi.pelanggan.nama }}</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Order ID</span>
+                            <small class="text-end">{{ gateway.order_id }}</small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="text-center my-4">
+                        <h6 class="fw-bold mb-3">Scan QRIS untuk Membayar</h6>
+
+                        {% if gateway.qr_code_url %}
+                            <div class="p-3 border rounded-3 d-inline-block bg-white">
+                                <img
+                                    src="{{ gateway.qr_code_url }}"
+                                    alt="QRIS Pembayaran Bali Raya Laundry"
+                                    class="img-fluid"
+                                    style="width:250px;height:250px;object-fit:contain;"
+                                >
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger">
+                                QR Code tidak tersedia.
+                            </div>
+                        {% endif %}
+
+                        <p class="text-muted small mt-3">
+                            Buka aplikasi mobile banking atau e-wallet,
+                            kemudian scan QR Code di atas.
+                        </p>
+
+<a
+    href="{% url 'gambar_qris' gateway.id %}"
+    target="_blank"
+    class="btn btn-success mt-2"
+>
+    <i class="fas fa-download me-2"></i>
+    Unduh Gambar QRIS
+</a>
+
+
+<div class="d-grid gap-2 mt-3">
+
+    <a
+        href="{{ gateway.qr_code_url }}"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-outline-success py-2"
+    >
+        <i class="fas fa-download me-2"></i>
+        Buka Gambar QRIS
+    </a>
+
+    <a
+        href="#"
+        id="btnWhatsApp"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-success py-2"
+    >
+        <i class="fab fa-whatsapp me-2"></i>
+        Kirim QRIS ke WhatsApp
+    </a>
+
+</div>
+
+
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-3">
+                        <h6 class="fw-bold">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Petunjuk Pembayaran
+                        </h6>
+                        <ol class="small mb-0 ps-3">
+                            <li>Buka aplikasi mobile banking atau e-wallet.</li>
+                            <li>Pilih menu Scan QRIS.</li>
+                            <li>Scan QR Code yang tersedia.</li>
+                            <li>Periksa nominal pembayaran.</li>
+                            <li>Konfirmasi pembayaran pada aplikasi.</li>
+                            <li>Tunggu konfirmasi pembayaran berhasil.</li>
+                        </ol>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button
+                            type="button"
+                            class="btn text-white py-2 warna-utama"
+                            onclick="location.reload();"
+                        >
+                            <i class="fas fa-sync-alt me-2"></i>
+                            Periksa Status Pembayaran
+                        </button>
+
+                        <a href="{% url 'pembayaran' %}"
+                           class="btn btn-outline-secondary py-2">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Kembali ke Pembayaran
+                        </a>
+                    </div>
+
+                </div>
+
+                <div class="card-footer text-center bg-light py-3">
+                    <small class="text-muted">
+                        Bali Raya Laundry<br>
+                        Terima kasih telah menggunakan layanan kami.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const nomorPelanggan = "{{ data_transaksi.pelanggan.no_telepon|escapejs }}";
+
+    const namaPelanggan = "{{ data_transaksi.pelanggan.nama_pelanggan|escapejs }}";
+
+    const jumlahPembayaran = "{{ gateway.jumlah|floatformat:0|intcomma|escapejs }}";
+
+    const idTransaksi = "{{ data_transaksi.pk }}";
+
+    // Membersihkan format nomor telepon.
+    let nomorWA = nomorPelanggan.replace(/\D/g, '');
+
+    // Mengubah 08 menjadi 628.
+    if (nomorWA.startsWith('0')) {
+        nomorWA = '62' + nomorWA.substring(1);
+    } else if (nomorWA.startsWith('8')) {
+        nomorWA = '62' + nomorWA;
+    }
+
+    const pesan =
+        `Halo ${namaPelanggan},\n\n` +
+        `Berikut informasi pembayaran laundry Bali Raya Laundry.\n\n` +
+        `ID Transaksi: ${idTransaksi}\n` +
+        `Jumlah Pembayaran: Rp ${jumlahPembayaran}\n` +
+        `Metode Pembayaran: QRIS\n\n` +
+        `Silakan scan gambar QRIS yang akan saya lampirkan untuk melakukan pembayaran.\n\n` +
+        `Terima kasih.`;
+
+    document.getElementById('btnWhatsApp').href =
+        'https://wa.me/' + nomorWA +
+        '?text=' + encodeURIComponent(pesan);
+</script>
+</body>
+</html>

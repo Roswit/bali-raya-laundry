@@ -1,4 +1,4 @@
-from django.http import request
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -9,12 +9,20 @@ from django.db import transaction as db_transaction
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from django.db.models import Sum, Q
-from .models import Pelanggan, Transaksi, Pembayaran, Pengeluaran, RiwayatStatusCucian, Notifikasi, PengaturanLaundry
+from .models import Pelanggan, Transaksi, Pembayaran, Pengeluaran, RiwayatStatusCucian, Notifikasi, PengaturanLaundry, TransaksiGateway
 import json
 from calendar import monthrange
 import calendar
 from django.utils import timezone
-
+import midtransclient
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django.http import Http404
+from django.http import HttpResponse
+from urllib.request import urlopen
+from urllib.parse import urlparse
 
 # ==========================================
 # LOGIN
@@ -297,8 +305,8 @@ def transaksi(request):
                 dp=dp,
                 status_cucian='Diterima'
             )
- 
-            
+
+
             # ==========================================
             # MEMBUAT NOTIFIKASI STATUS AWAL DITERIMA
             # ==========================================
@@ -315,7 +323,7 @@ def transaksi(request):
                    transaksi=data_transaksi,
                    kode_event=f'Status Cucian-Diterima-{data_transaksi.pk}'
             )
-            
+
             # ==========================================
             # MEMBUAT NOTIFIKASI DP
             # ==========================================
@@ -681,6 +689,337 @@ def pembayaran(request):
 
 
 # ==========================================
+# KONFIGURASI MIDTRANS
+# ==========================================
+
+def midtrans_api():
+    return midtransclient.CoreApi(
+        is_production=settings.MIDTRANS_IS_PRODUCTION,
+        server_key=settings.MIDTRANS_SERVER_KEY,
+        client_key=settings.MIDTRANS_CLIENT_KEY
+    )
+
+
+# ==========================================
+# MEMBUAT QRIS DINAMIS MIDTRANS
+# ==========================================
+
+@login_required(login_url='login')
+def buat_qris(request, transaksi_id):
+
+    try:
+        data_transaksi = get_object_or_404(
+            Transaksi.objects.select_related('pelanggan'),
+            pk=transaksi_id
+        )
+
+        sisa = data_transaksi.sisa_pembayaran
+
+        if sisa <= 0:
+            messages.error(request, 'Transaksi ini sudah lunas.')
+            return redirect('pembayaran')
+
+        # QRIS Midtrans menggunakan nominal Rupiah bulat.
+        if sisa != sisa.to_integral_value():
+            messages.error(
+                request,
+                'Sisa tagihan harus berupa Rupiah bulat untuk pembayaran QRIS.'
+            )
+            return redirect('pembayaran')
+
+        # Gunakan QRIS pending yang masih tersimpan jika ada.
+        gateway_lama = TransaksiGateway.objects.filter(
+            transaksi=data_transaksi,
+            status='pending'
+        ).exclude(
+            qr_code_url=''
+        ).first()
+
+        if gateway_lama:
+            return render(
+                request,
+                'laundry/qris.html',
+                {
+                    'gateway': gateway_lama,
+                    'data_transaksi': data_transaksi,
+                }
+            )
+
+        order_id = (
+            f'BRL-{data_transaksi.pk}-'
+            f'{timezone.now().strftime("%Y%m%d%H%M%S%f")}'
+        )
+
+        api = midtrans_api()
+
+        hasil = api.charge({
+            'payment_type': 'qris',
+            'transaction_details': {
+                'order_id': order_id,
+                'gross_amount': int(sisa),
+            },
+        })
+
+        # Ambil URL gambar QRIS dari respons Midtrans.
+        qr_action = next(
+            (
+                item for item in hasil.get('actions', [])
+                if item.get('name') == 'generate-qr-code'
+            ),
+            None
+        )
+
+        if not qr_action or not qr_action.get('url'):
+            raise ValueError(
+                'Midtrans tidak mengembalikan URL QR Code.'
+            )
+
+        gateway = TransaksiGateway.objects.create(
+            transaksi=data_transaksi,
+            order_id=order_id,
+            transaction_id=hasil.get('transaction_id', ''),
+            jumlah=sisa,
+            status=hasil.get('transaction_status', 'pending'),
+            qr_code_url=qr_action['url'],
+        )
+
+        return render(
+            request,
+            'laundry/qris.html',
+            {
+                'gateway': gateway,
+                'data_transaksi': data_transaksi,
+            }
+        )
+
+    except Exception as e:
+        print('ERROR MEMBUAT QRIS:', repr(e))
+        messages.error(
+            request,
+            f'Gagal membuat QRIS: {str(e)}'
+        )
+        return redirect('pembayaran')
+
+# ==========================================
+# NOTIFIKASI PEMBAYARAN DARI MIDTRANS
+# ==========================================
+
+@csrf_exempt
+@require_POST
+def midtrans_notifikasi(request):
+
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+
+        order_id = payload.get('order_id')
+
+        if not order_id:
+            return JsonResponse(
+                {'status': 'order_id tidak ditemukan'},
+                status=400
+            )
+
+        gateway = TransaksiGateway.objects.filter(
+            order_id=order_id
+        ).first()
+
+        if not gateway:
+            return JsonResponse(
+                {'status': 'Transaksi gateway tidak ditemukan'},
+                status=404
+            )
+
+        # Periksa status langsung ke Midtrans.
+        api = midtrans_api()
+        hasil = api.transactions.notification(payload)
+
+        status = hasil.get('transaction_status', '')
+        fraud_status = hasil.get('fraud_status')
+        gross_amount = Decimal(
+            str(hasil.get('gross_amount', '0'))
+        )
+
+        # Pastikan data pembayaran sesuai.
+        if (
+            hasil.get('order_id') != gateway.order_id
+            or gross_amount != gateway.jumlah
+        ):
+            return JsonResponse(
+                {'status': 'Data transaksi tidak cocok'},
+                status=400
+            )
+
+        with db_transaction.atomic():
+
+            gateway = (
+                TransaksiGateway.objects
+                .select_for_update()
+                .get(pk=gateway.pk)
+            )
+
+            # Cegah pembayaran tercatat dua kali.
+            if gateway.status == 'settlement':
+                return JsonResponse(
+                    {'status': 'sudah diproses'}
+                )
+
+            gateway.transaction_id = hasil.get(
+                'transaction_id',
+                gateway.transaction_id
+            )
+
+            gateway.status = status
+            gateway.save()
+
+            # QRIS dianggap berhasil setelah dikonfirmasi Midtrans.
+            berhasil = (
+                status == 'settlement'
+                and hasil.get('status_code') == '200'
+                and fraud_status in (None, 'accept')
+            )
+
+            if berhasil:
+
+                data_transaksi = (
+                    Transaksi.objects
+                    .select_for_update()
+                    .get(pk=gateway.transaksi_id)
+                )
+
+                # Pastikan pembayaran tidak melebihi sisa tagihan.
+                if gateway.jumlah > data_transaksi.sisa_pembayaran:
+                    print(
+                        'PERHATIAN: Pembayaran Midtrans berhasil, '
+                        'tetapi nominal melebihi sisa tagihan.'
+                    )
+
+                    return JsonResponse(
+                        {'status': 'perlu pemeriksaan manual'},
+                        status=200
+                    )
+
+                # Catat pembayaran QRIS yang telah dikonfirmasi.
+                pembayaran_baru = Pembayaran(
+                    transaksi=data_transaksi,
+                    tanggal_pembayaran=timezone.localdate(),
+                    jumlah_tunai=Decimal('0'),
+                    jumlah_qris=gateway.jumlah,
+                    jumlah_pembayaran=gateway.jumlah,
+                    metode_pembayaran='QRIS',
+                )
+
+                pembayaran_baru.full_clean()
+                pembayaran_baru.save()
+
+                # Buat notifikasi pembayaran berhasil.
+                buat_notifikasi(
+                    jenis='Pembayaran',
+                    informasi=(
+                        f'Pembayaran QRIS sebesar Rp '
+                        f'{gateway.jumlah:,.0f} berhasil diterima '
+                        f'untuk transaksi ID {data_transaksi.pk}.'
+                    ),
+                    transaksi=data_transaksi,
+                    kode_event=(
+                        f'Pembayaran-Midtrans-{gateway.order_id}'
+                    )
+                )
+
+                # Periksa apakah transaksi sudah lunas.
+                if data_transaksi.sisa_pembayaran <= 0:
+
+                    pengaturan = PengaturanLaundry.objects.filter(
+                        pk=1
+                    ).first()
+
+                    if pengaturan and pengaturan.notif_lunas:
+                        buat_notifikasi(
+                            jenis='Pembayaran',
+                            informasi=(
+                                f'Transaksi ID {data_transaksi.pk} '
+                                f'telah lunas.'
+                            ),
+                            transaksi=data_transaksi,
+                            kode_event=(
+                                f'Pembayaran-Lunas-{data_transaksi.pk}'
+                            )
+                        )
+
+        return JsonResponse({'status': 'OK'})
+
+    except Exception as e:
+        print('ERROR NOTIFIKASI MIDTRANS:', repr(e))
+
+        return JsonResponse(
+            {'status': 'error'},
+            status=500
+        )
+
+# ==========================================
+# MENGUNDUH GAMBAR QRIS
+# ==========================================
+
+@login_required(login_url='login')
+def gambar_qris(request, gateway_id):
+
+    gateway = get_object_or_404(
+        TransaksiGateway,
+        pk=gateway_id
+    )
+
+    if not gateway.qr_code_url:
+        raise Http404("Gambar QRIS tidak tersedia.")
+
+    try:
+        # Pastikan URL berasal dari Midtrans.
+        alamat = urlparse(gateway.qr_code_url)
+
+        if (
+            alamat.scheme != 'https'
+            or not alamat.hostname
+            or not (
+                alamat.hostname == 'midtrans.com'
+                or alamat.hostname.endswith('.midtrans.com')
+            )
+        ):
+            raise ValueError('URL QRIS tidak valid.')
+
+        # Ambil gambar dari server Midtrans.
+        with urlopen(gateway.qr_code_url, timeout=20) as hasil:
+            gambar = hasil.read()
+            tipe_gambar = hasil.headers.get_content_type()
+
+        if not tipe_gambar.startswith('image/'):
+            raise ValueError('File yang diterima bukan gambar QRIS.')
+
+        # Kirim gambar sebagai file unduhan.
+        response = HttpResponse(
+            gambar,
+            content_type=tipe_gambar
+        )
+
+        ekstensi = {
+            'image/png': 'png',
+            'image/jpeg': 'jpg',
+            'image/webp': 'webp',
+        }.get(tipe_gambar, 'png')
+
+        response['Content-Disposition'] = (
+            f'attachment; filename="QRIS-{gateway.order_id}.{ekstensi}"'
+        )
+
+        return response
+
+    except Exception as e:
+        print('ERROR UNDUH QRIS:', repr(e))
+        messages.error(
+            request,
+            'Gagal mengunduh gambar QRIS. Silakan coba lagi.'
+        )
+        return redirect('pembayaran')
+
+
+# ==========================================
 # PENGELUARAN OPERASIONAL
 # TAMBAH, EDIT, HAPUS, FILTER, DAN RIWAYAT
 # ==========================================
@@ -980,7 +1319,7 @@ def status_cucian(request):
                          f'menjadi {status_baru}'
                     )
                 )
-                
+
                 # AMBIL PENGATURAN NOTIFIKASI
                 pengaturan = PengaturanLaundry.objects.filter(pk=1).first()
 
@@ -1071,7 +1410,7 @@ def status_cucian(request):
         .filter(transaksi=transaksi_dipilih)
         .order_by('-tanggal_perubahan')
     )
-    
+
 
     # ======================================
     # DATA YANG DIKIRIM KE HTML
@@ -1161,7 +1500,7 @@ def periksa_notifikasi_jatuh_tempo():
             ),
             transaksi=item,
             kode_event=f'Jatuh Tempo Estimasi-{item.pk}'
-        )    
+        )
 
 # ==========================================
 # NOTIFIKASI
@@ -1252,7 +1591,7 @@ def notifikasi(request):
     # PENCARIAN NOTIFIKASI
     # BERDASARKAN ID TRANSAKSI DAN PELANGGAN
     # ======================================
-     
+
     if cari:
         pencarian = (
             Q(nama_pelanggan__icontains=cari) |

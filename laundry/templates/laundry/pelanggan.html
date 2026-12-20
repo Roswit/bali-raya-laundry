@@ -463,7 +463,117 @@
                 gap: 15px;
                 flex-direction: column;
             }
-        }
+    }
+/* ==========================================
+   PENYEGARAN WARNA HALAMAN DATA PELANGGAN
+========================================== */
+
+/* KARTU RINGKASAN */
+.cards .card {
+    border-top: 4px solid transparent;
+    transition: 0.3s ease;
+}
+
+.cards .card:nth-child(1) {
+    border-top-color: #5277B8;
+}
+
+.cards .card:nth-child(2) {
+    border-top-color: #E9B65B;
+}
+
+.cards .card:nth-child(3) {
+    border-top-color: #45A879;
+}
+
+/* IKON KARTU */
+.cards .card:nth-child(1) .card-icon {
+    background: #E8EEF9;
+    color: #5277B8;
+}
+
+.cards .card:nth-child(2) .card-icon {
+    background: #FFF4D9;
+    color: #C18A24;
+}
+
+.cards .card:nth-child(3) .card-icon {
+    background: #E4F5EB;
+    color: #32865D;
+}
+
+/* ANGKA KARTU */
+.cards .card:nth-child(1) h2 {
+    color: #5277B8;
+}
+
+.cards .card:nth-child(2) h2 {
+    color: #C18A24;
+}
+
+.cards .card:nth-child(3) h2 {
+    color: #32865D;
+}
+
+/* EFEK KARTU */
+.cards .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 16px rgba(38, 52, 69, 0.10);
+}
+
+/* HEADER TABEL */
+table th {
+    background: #EAF0FA;
+    color: #405B83;
+}
+
+table th i {
+    color: #5277B8;
+}
+
+/* EFEK BARIS TABEL */
+table tbody tr:hover {
+    background: #F3F7FC;
+}
+
+/* ID PELANGGAN */
+.customer-id {
+    color: #5277B8;
+}
+
+/* JENIS PELANGGAN */
+.type {
+    background: #E7F1FA;
+    color: #416B91;
+}
+
+/* TOMBOL TAMBAH */
+.add-button {
+    background: #167F83;
+}
+
+.add-button:hover {
+    background: #11696D;
+}
+
+/* TOMBOL EDIT */
+.edit-button {
+    background: #E9B65B;
+    color: #493714;
+}
+
+.edit-button:hover {
+    background: #D5A344;
+}
+
+/* TOMBOL HAPUS */
+.delete-button {
+    background: #DB7777;
+}
+
+.delete-button:hover {
+    background: #C65F5F;
+}
     </style>
 </head>
 
@@ -496,7 +606,7 @@
             <i class="fa-solid fa-money-bill-transfer"></i>
             Pengeluaran Operasional
         </a>
-        
+
         <a href="{% url 'status_cucian' %}">
             <i class="fa-solid fa-shirt"></i> Status Cucian
         </a>
